@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>(function(){var l=localStorage.getItem('sLang');if(l==='en'){document.documentElement.setAttribute('lang','en');document.documentElement.setAttribute('dir','ltr');}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المفضلات – نظام التوصية السياحي</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:"Cairo",sans-serif;
+    background:#f4f7fb;
+}
+
+/* ===== HERO ===== */
+.hero{
+    background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),
+    url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e") center/cover no-repeat;
+    padding:60px 20px;
+    text-align:center;
+    color:white;
+}
+
+.hero h1{
+    margin:0;
+    font-size:34px;
+}
+
+/* ===== CONTAINER ===== */
+.container{
+    width:92%;
+    max-width:1200px;
+    margin:40px auto;
+}
+
+/* ===== GRID ===== */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:22px;
+}
+
+/* ===== CARD ===== */
+.card{
+    background:white;
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 6px 18px rgba(0,0,0,.1);
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-6px);
+}
+
+.card img{
+    width:100%;
+    height:190px;
+    object-fit:cover;
+}
+
+.card .info{
+    padding:16px;
+}
+
+.card h3{
+    margin:0 0 8px;
+    color:#023e8a;
+}
+
+.card p{
+    margin:4px 0;
+    font-size:14px;
+    color:#555;
+}
+
+/* ===== ACTIONS ===== */
+.actions{
+    margin-top:12px;
+    display:flex;
+    gap:10px;
+}
+
+.details-btn{
+    flex:1;
+    text-align:center;
+    padding:8px;
+    background:#0077b6;
+    color:white;
+    text-decoration:none;
+    border-radius:10px;
+    font-size:14px;
+}
+
+.remove-btn{
+    flex:1;
+    padding:8px;
+    border:none;
+    background:#e63946;
+    color:white;
+    border-radius:10px;
+    font-size:14px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.remove-btn:hover{
+    background:#c1121f;
+}
+
+/* ===== EMPTY ===== */
+.empty{
+    text-align:center;
+    font-size:20px;
+    color:#666;
+    margin-top:60px;
+}
+
+/* ===== BACK ===== */
+.back-btn{
+    display:block;
+    width:260px;
+    margin:50px auto 0;
+    padding:14px;
+    text-align:center;
+    background:#023e8a;
+    color:white;
+    border-radius:14px;
+    text-decoration:none;
+    font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <h1 data-i18n="fav.ttl">🌟 الأماكن المفضلة</h1>
+</div>
+
+<div class="container">
+
+{% if favorites %}
+<div class="grid">
+
+{% for fav in favorites %}
+<div class="card">
+
+    <img src="{{ fav.place.image_url }}" alt="{{ fav.place.name }}">
+
+    <div class="info">
+        <h3>{{ fav.place.name }}</h3>
+        <p>🌍 {{ fav.place.country }}</p>
+        <p>🏙️ {{ fav.place.city }}</p>
+        <p>⭐ {{ fav.place.rating }}</p>
+
+        <div class="actions">
+            <a href="/place/{{ fav.place.id }}/" class="details-btn" data-i18n="fav.details">التفاصيل</a>
+
+            <form method="POST" action="{% url 'remove_favorite' fav.place.id %}">
+                {% csrf_token %}
+                <button class="remove-btn" data-i18n="fav.remove">🗑 إزالة</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endfor %}
+
+</div>
+{% else %}
+<p class="empty" data-i18n="fav.empty">لا توجد أماكن محفوظة في المفضلة حالياً 😊</p>
+{% endif %}
+
+<a href="/" class="back-btn" data-i18n="fav.back">🏠 العودة للرئيسية</a>
+
+</div>
+
+<script>(function(){var T={ar:{'site.name':'سياحة ذكية','nav.home':'الرئيسية','nav.back':'عودة','nav.favorites':'المفضلة','nav.profile':'حسابي','nav.login':'دخول','nav.signup':'ابدأ الآن','nav.logout':'خروج','fav.ttl':'🌟 الأماكن المفضلة','fav.remove':'🗑 إزالة','fav.empty':'لا توجد أماكن محفوظة في المفضلة حالياً 😊','fav.back':'🏠 العودة للرئيسية','fav.details':'التفاصيل','footer.l1':'نظام التوصية السياحي الذكي','footer.l2':'مشروع تخرج بكلاريوس | تطوير: فارس النذير & مجتبى أحمد'},en:{'site.name':'Smart Tourism','nav.home':'Home','nav.back':'Back','nav.favorites':'Favorites','nav.profile':'My Account','nav.login':'Login','nav.signup':'Get Started','nav.logout':'Logout','fav.ttl':'🌟 Favorite Places','fav.remove':'🗑 Remove','fav.empty':'No saved places in favorites 😊','fav.back':'🏠 Back to Home','fav.details':'Details','footer.l1':'Smart Tourism Recommendation System','footer.l2':"Bachelor's Graduation Project | Developed by: Faris Al-Natheer & Mujtaba Ahmed"}};function applyLang(lang){var h=document.documentElement;h.setAttribute('lang',lang);h.setAttribute('dir',lang==='ar'?'rtl':'ltr');document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(T[lang]&&T[lang][k]!==undefined)el.textContent=T[lang][k];});document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var k=el.getAttribute('data-i18n-ph');if(T[lang]&&T[lang][k]!==undefined)el.setAttribute('placeholder',T[lang][k]);});var btn=document.getElementById('langBtn');if(btn)btn.textContent=lang==='ar'?'EN':'عر';localStorage.setItem('sLang',lang);}window._i18n={apply:applyLang};var l=localStorage.getItem('sLang')||'ar';if(document.readyState!=='loading')applyLang(l);else document.addEventListener('DOMContentLoaded',function(){applyLang(l);});})();</script>
+</body>
+</html>

@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ place.name }} – سياحة ذكية</title>
+    <script>(function(){var l=localStorage.getItem('sLang');if(l==='en'){document.documentElement.setAttribute('lang','en');document.documentElement.setAttribute('dir','ltr');}})();</script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink:       #0F1117;
+            --ink-soft:  #2D3142;
+            --surface:   #F7F6F2;
+            --card:      #FFFFFF;
+            --accent:    #1A6B5A;
+            --accent-lt: #E6F4F0;
+            --accent-2:  #C97D2E;
+            --muted:     #7D8597;
+            --border:    #E6E4DC;
+            --danger:    #C0392B;
+            --danger-lt: #FDF0EE;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Tajawal", sans-serif;
+            background: var(--surface);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* ══ NAVBAR ══ */
+        .navbar {
+            background: var(--ink);
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            padding: 0 5%;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,.06);
+        }
+        .logo-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .logo-dot {
+            width: 9px; height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px rgba(26,107,90,.8);
+        }
+        .logo-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: .3px;
+        }
+        .navbar-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .user-pill {
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.1);
+            color: rgba(255,255,255,.75);
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-pill i { color: var(--accent); }
+        .nav-links {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-nav {
+            height: 36px;
+            padding: 0 18px;
+            border-radius: 10px;
+            font-family: "Tajawal", sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: .2s;
+        }
+        .btn-nav-solid {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+        }
+        .btn-nav-solid:hover { background: #155a4b; color: #fff; }
+        .btn-nav-ghost {
+            background: transparent;
+            color: rgba(255,255,255,.7);
+            border: 1px solid rgba(255,255,255,.15);
+        }
+        .btn-nav-ghost:hover { border-color: rgba(255,255,255,.35); color: #fff; }
+
+        /* ══ HERO ══ */
+        .place-hero {
+            height: 520px;
+            position: relative;
+            background: url("{{ place.image_url|default:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e' }}") center/cover no-repeat;
+            display: flex;
+            align-items: flex-end;
+        }
+        .hero-grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 1;
+        }
+        .hero-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                170deg,
+                rgba(15,17,23,.3) 0%,
+                rgba(26,107,90,.25) 50%,
+                rgba(15,17,23,.9) 100%
+            );
+            z-index: 2;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            padding: 0 5% 48px;
+        }
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent);
+            color: #fff;
+            padding: 5px 14px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            margin-bottom: 14px;
+        }
+        .hero-title {
+            font-size: 48px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.05;
+            letter-spacing: -1.5px;
+            margin-bottom: 10px;
+        }
+        .hero-location {
+            font-size: 15px;
+            color: rgba(255,255,255,.6);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .hero-location i { color: var(--accent); }
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-hero {
+            height: 46px;
+            padding: 0 24px;
+            border-radius: 12px;
+            font-family: "Tajawal", sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            border: none;
+            text-decoration: none;
+            transition: transform .2s, box-shadow .2s;
+        }
+        .btn-hero:hover { transform: translateY(-2px); }
+        .btn-fav {
+            background: #E8445A;
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(232,68,90,.35);
+        }
+        .btn-fav:hover { color: #fff; box-shadow: 0 8px 28px rgba(232,68,90,.45); }
+        .btn-share {
+            background: rgba(255,255,255,.12);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.2);
+            backdrop-filter: blur(8px);
+        }
+        .btn-share:hover { background: rgba(255,255,255,.2); color: #fff; }
+
+        /* ══ LAYOUT ══ */
+        .page-body {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* ══ CARDS ══ */
+        .card-block {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 32px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        .card-block:last-child { margin-bottom: 0; }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--ink);
+            letter-spacing: -.4px;
+            margin-bottom: 20px;
+        }
+
+        /* description */
+        .place-description {
+            font-size: 15px;
+            color: var(--ink-soft);
+            line-height: 2;
+            text-align: justify;
+        }
+
+        /* ══ INFO GRID ══ */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 28px;
+        }
+        .info-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 16px;
+            text-align: center;
+            transition: border-color .2s, transform .2s;
+        }
+        .info-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+        .info-item i {
+            font-size: 22px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: block;
+        }
+        .info-label {
+            font-size: 11px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 5px;
+            letter-spacing: .3px;
+        }
+        .info-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink);
+            font-family: "IBM Plex Mono", monospace;
+        }
+
+        /* ══ RATING ══ */
+        .rating-box {
+            background: var(--accent-lt);
+            border: 1px solid rgba(26,107,90,.15);
+            border-radius: 16px;
+            padding: 28px;
+            text-align: center;
+        }
+        .rating-box p {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 16px;
+        }
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            direction: ltr;
+        }
+        .star-rating i {
+            font-size: 30px;
+            color: var(--border);
+            cursor: pointer;
+            transition: color .15s, transform .15s;
+        }
+        .star-rating i:hover,
+        .star-rating i.active {
+            color: var(--accent-2);
+            transform: scale(1.2);
+        }
+        .rating-textarea {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: var(--card);
+            font-family: "Tajawal", sans-serif;
+            font-size: 14px;
+            color: var(--ink);
+            padding: 12px 16px;
+            outline: none;
+            resize: none;
+            transition: border-color .2s, box-shadow .2s;
+            margin-bottom: 16px;
+        }
+        .rating-textarea::placeholder { color: #B8B5AC; }
+        .rating-textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(26,107,90,.1);
+        }
+        .btn-submit {
+            width: 100%;
+            height: 48px;
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: "Tajawal", sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background .2s, transform .15s, box-shadow .2s;
+        }
+        .btn-submit:hover {
+            background: var(--accent);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(26,107,90,.3);
+        }
+
+        /* locked state */
+        .lock-box {
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            padding: 36px 24px;
+            text-align: center;
+        }
+        .lock-box i { font-size: 32px; color: var(--border); margin-bottom: 14px; display: block; }
+        .lock-box p { font-size: 14px; color: var(--muted); margin-bottom: 18px; line-height: 1.7; }
+        .btn-login-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 44px;
+            padding: 0 24px;
+            background: var(--ink);
+            color: #fff;
+            border-radius: 12px;
+            font-family: "Tajawal", sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .2s;
+        }
+        .btn-login-link:hover { background: var(--accent); color: #fff; }
+
+        /* ══ SIDEBAR ══ */
+        .sidebar-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .sidebar-card:last-child { margin-bottom: 0; }
+        .sidebar-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            letter-spacing: .2px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar-title i { color: var(--accent); }
+
+        /* map */
+        .map-frame {
+            border-radius: 14px;
+            overflow: hidden;
+            height: 240px;
+        }
+        .map-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+        /* quick stats sidebar */
+        .quick-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .stat-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .stat-row-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .stat-row-left i { color: var(--accent); width: 16px; text-align: center; }
+        .stat-row-val {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            font-family: "IBM Plex Mono", monospace;
+        }
+
+        /* ══ ALERTS ══ */
+        .msg-alert-success {
+            background: var(--accent-lt);
+            color: var(--accent);
+            border: 1px solid rgba(26,107,90,.2);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 13px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .msg-alert-danger {
+            background: var(--danger-lt);
+            color: var(--danger);
+            border: 1px solid rgba(192,57,43,.15);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 13px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-close {
+            margin-right: auto;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            opacity: .6;
+            font-size: 16px;
+            padding: 0;
+        }
+
+        /* ══ RECOMMENDATIONS ══ */
+        .rec-section {
+            margin-top: 40px;
+        }
+        .rec-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .rec-header h3 {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--ink);
+            letter-spacing: -.5px;
+        }
+        .rec-header p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .rec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .rec-card {
+            background: var(--card);
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            transition: transform .3s cubic-bezier(.175,.885,.32,1.275), border-color .2s, box-shadow .2s;
+        }
+        .rec-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 16px 40px rgba(26,107,90,.12);
+        }
+        .rec-img-wrap {
+            position: relative;
+            height: 180px;
+            overflow: hidden;
+        }
+        .rec-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .5s;
+        }
+        .rec-card:hover .rec-img-wrap img { transform: scale(1.07); }
+        .rec-cat-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(15,17,23,.75);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+        .rec-body {
+            padding: 18px 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .rec-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 6px;
+            letter-spacing: -.2px;
+        }
+        .rec-loc {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .rec-loc i { color: var(--accent); font-size: 11px; }
+        .rec-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+        .rec-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-2);
+            font-family: "IBM Plex Mono", monospace;
+        }
+        .rec-cta {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ══ FOOTER ══ */
+        footer {
+            background: var(--ink);
+            color: rgba(255,255,255,.5);
+            text-align: center;
+            padding: 40px 24px;
+            font-size: 13px;
+            line-height: 2;
+        }
+        footer strong { color: rgba(255,255,255,.85); font-weight: 700; }
+
+        /* ══ ANIMATIONS ══ */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fu  { animation: fadeUp .45s ease both; }
+        .fu1 { animation-delay: .05s; }
+        .fu2 { animation-delay: .1s; }
+        .fu3 { animation-delay: .15s; }
+        .fu4 { animation-delay: .2s; }
+
+        /* ══ RESPONSIVE ══ */
+        @media (max-width: 992px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 36px; }
+        }
+        @media (max-width: 768px) {
+            .navbar { grid-template-columns: 1fr 1fr; }
+            .navbar-center { display: none; }
+            .place-hero { height: 420px; }
+            .hero-title { font-size: 28px; letter-spacing: -.5px; }
+            .info-grid { grid-template-columns: 1fr 1fr; }
+            .card-block { padding: 22px; }
+        }
+        @media (max-width: 480px) {
+            .hero-actions { flex-direction: column; }
+            .btn-hero { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar">
+    <a href="{% url 'home' %}" class="logo-link">
+        <span class="logo-dot"></span>
+        <span class="logo-name" data-i18n="site.name">سياحة ذكية</span>
+    </a>
+
+    <div class="navbar-center">
+        {% if user.is_authenticated %}
+        <div class="user-pill">
+            <i class="fa-solid fa-circle-user"></i>
+            {{ user.username }}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="nav-links">
+        <a href="{% url 'home' %}" class="btn-nav btn-nav-solid">
+            <i class="fa-solid fa-house"></i> <span data-i18n="nav.home">الرئيسية</span>
+        </a>
+        <a href="javascript:history.back()" class="btn-nav btn-nav-ghost">
+            <i class="fa-solid fa-arrow-right"></i> <span data-i18n="nav.back">عودة</span>
+        </a>
+        <button id="langBtn" class="btn-nav btn-nav-ghost" onclick="_i18n.apply(document.documentElement.lang==='ar'?'en':'ar')" style="font-family:'IBM Plex Mono',monospace;font-weight:700;letter-spacing:.5px;min-width:46px;">EN</button>
+    </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="place-hero">
+    <div class="hero-grid-overlay"></div>
+    <div class="hero-gradient"></div>
+    <div class="hero-content">
+        <span class="category-badge">
+            <i class="fa-solid fa-tag"></i> {{ place.category }}
+        </span>
+        <h1 class="hero-title">{{ place.name }}</h1>
+        <p class="hero-location">
+            <i class="fa-solid fa-location-dot"></i>
+            {{ place.city }}، {{ place.country }}
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'add_favorite' place.name %}" class="btn-hero btn-fav">
+                <i class="fa-solid fa-heart"></i> <span data-i18n="place.add_fav">أضف للمفضلة</span>
+            </a>
+            <button class="btn-hero btn-share">
+                <i class="fa-solid fa-share-nodes"></i> <span data-i18n="place.share">مشاركة الوجهة</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ PAGE BODY ══ -->
+<div class="page-body">
+
+    <!-- Alerts -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="{% if message.tags == 'success' %}msg-alert-success{% else %}msg-alert-danger{% endif %} fu">
+            <i class="fa-solid fa-{% if message.tags == 'success' %}circle-check{% else %}circle-exclamation{% endif %}"></i>
+            <span>{{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="content-grid">
+
+        <!-- ══ LEFT COLUMN ══ -->
+        <div>
+
+            <!-- Description -->
+            <div class="card-block fu fu1">
+                <div class="section-label"><i class="fa-solid fa-circle-info"></i> <span data-i18n="place.about">اكتشف المكان</span></div>
+                <p class="place-description bi-ar">{{ place.semantic_description_ar|default:place.semantic_description }}</p>
+                <p class="place-description bi-en" style="display:none;">{{ place.semantic_description|default:place.semantic_description_ar }}</p>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <i class="fa-solid fa-star-half-stroke"></i>
+                        <span class="info-label" data-i18n="place.i.rating">التقييم العام</span>
+                        <span class="info-value">{{ place.rating }} / 5</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fa-solid fa-cloud-sun"></i>
+                        <span class="info-label" data-i18n="place.i.weather">حالة الطقس</span>
+                        <span class="info-value">
+                            {% if place.weather %}{{ place.weather.temperature }}°C{% else %}معتدل{% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span class="info-label" data-i18n="place.i.time">أفضل وقت</span>
+                        <span class="info-value" data-i18n="place.i.time.val">طوال العام</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rating -->
+            <div class="card-block fu fu2">
+                <div class="section-label"><i class="fa-solid fa-comment-dots"></i> <span data-i18n="place.review">رأيك يهمنا</span></div>
+
+                {% if user.is_authenticated %}
+                <div class="rating-box">
+                    <p>
+                        {% if user_rating %}
+                            قيّمت {{ place.name }} من قبل — يمكنك تعديل تقييمك:
+                        {% else %}
+                            كيف كانت تجربتك في {{ place.name }}؟
+                        {% endif %}
+                    </p>
+                    <form action="{% url 'rate_place' place.id %}" method="POST" id="ratingForm">
+                        {% csrf_token %}
+                        <div class="star-rating" id="starRating" data-saved-rating="{{ user_rating.rating|default:0 }}">
+                            <i class="fa-regular fa-star" data-value="1"></i>
+                            <i class="fa-regular fa-star" data-value="2"></i>
+                            <i class="fa-regular fa-star" data-value="3"></i>
+                            <i class="fa-regular fa-star" data-value="4"></i>
+                            <i class="fa-regular fa-star" data-value="5"></i>
+                        </div>
+                        <input type="hidden" name="rating" id="ratingValue" value="{{ user_rating.rating|default:0 }}">
+                        <textarea name="comment" class="rating-textarea" rows="3"
+                                  data-i18n-ph="place.comment.ph"
+                                  placeholder="اكتب تعليقك هنا...">{{ user_rating.comment|default:'' }}</textarea>
+                        <button type="submit" class="btn-submit">
+                            {% if user_rating %}
+                                <span data-i18n="place.update">تعديل التقييم</span> <i class="fa-solid fa-arrow-left"></i>
+                            {% else %}
+                                <span data-i18n="place.submit">إرسال التقييم</span> <i class="fa-solid fa-arrow-left"></i>
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="lock-box">
+                    <i class="fa-solid fa-lock"></i>
+                    <p data-i18n="place.lock">سجّل دخولك لتتمكن من تقييم هذا المكان وإضافته لمفضلتك.</p>
+                    <a href="{% url 'login' %}" class="btn-login-link">
+                        <span data-i18n="place.login.btn">تسجيل الدخول</span> <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ══ RIGHT COLUMN (SIDEBAR) ══ -->
+        <div>
+
+            <!-- Quick Stats -->
+            <div class="sidebar-card fu fu2">
+                <div class="sidebar-title">
+                    <i class="fa-solid fa-chart-simple"></i> <span data-i18n="place.stats">معلومات سريعة</span>
+                </div>
+                <div class="quick-stats">
+                    <div class="stat-row">
+                        <div class="stat-row-left"><i class="fa-solid fa-globe"></i> <span data-i18n="place.s.country">الدولة</span></div>
+                        <span class="stat-row-val">{{ place.country }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-row-left"><i class="fa-solid fa-city"></i> <span data-i18n="place.s.city">المدينة</span></div>
+                        <span class="stat-row-val">{{ place.city }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-row-left"><i class="fa-solid fa-tag"></i> <span data-i18n="place.s.cat">الفئة</span></div>
+                        <span class="stat-row-val">{{ place.category }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-row-left"><i class="fa-solid fa-star"></i> <span data-i18n="place.s.rating">التقييم</span></div>
+                        <span class="stat-row-val">{{ place.rating }} / 5.0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map -->
+            {% if place.latitude and place.longitude %}
+            <div class="sidebar-card fu fu3">
+                <div class="sidebar-title">
+                    <i class="fa-solid fa-map-pin"></i> <span data-i18n="place.map">موقع المكان</span>
+                </div>
+                <div class="map-frame">
+                    <iframe
+                        src="https://www.google.com/maps?q={{ place.latitude }},{{ place.longitude }}&hl=ar&z=14&output=embed"
+                        loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ══ RECOMMENDATIONS ══ -->
+    {% if similar_places %}
+    <div class="rec-section fu fu4">
+        <div class="rec-header">
+            <h3><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-2);font-size:18px;"></i> <span data-i18n="place.rec.ttl">وجهات مقترحة</span></h3>
+            <p>بناءً على اهتمامك بـ {{ place.category }} وتحليلاتنا الذكية</p>
+        </div>
+        <div class="rec-grid">
+            {% for s in similar_places %}
+            <a href="{% url 'place_detail' s.id %}" class="rec-card">
+                <div class="rec-img-wrap">
+                    <img src="{{ s.image_url|default:'https://images.unsplash.com/photo-1501785888041-af3ef285b470' }}"
+                         alt="{{ s.name }}" loading="lazy">
+                    <span class="rec-cat-badge">{{ s.category }}</span>
+                </div>
+                <div class="rec-body">
+                    <div class="rec-name">{{ s.name }}</div>
+                    <div class="rec-loc">
+                        <i class="fa-solid fa-location-dot"></i>
+                        {{ s.city }}، {{ s.country }}
+                    </div>
+                    <div class="rec-footer">
+                        <div class="rec-rating">
+                            <i class="fa-solid fa-star"></i> {{ s.rating }}
+                        </div>
+                        <span class="rec-cta">
+                            <span data-i18n="place.rec.cta">عرض التفاصيل</span> <i class="fa-solid fa-chevron-left"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+    <p><strong data-i18n="footer.l1">نظام التوصية السياحي الذكي</strong> &copy; 2026</p>
+    <p data-i18n="footer.l2">مشروع تخرج بكلاريوس | تطوير: فارس النذير &amp; مجتبى أحمد</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const stars = document.querySelectorAll('#starRating i');
+    const ratingInput = document.getElementById('ratingValue');
+    if (!stars.length) return;
+
+    // ─── تهيئة النجوم عند تحميل الصفحة بناءً على التقييم المحفوظ ───
+    function applyRating(value) {
+        stars.forEach(s => {
+            if (parseInt(s.getAttribute('data-value')) <= parseInt(value)) {
+                s.classList.remove('fa-regular');
+                s.classList.add('fa-solid', 'active');
+            } else {
+                s.classList.remove('fa-solid', 'active');
+                s.classList.add('fa-regular');
+            }
+        });
+    }
+
+    const savedRating = document.getElementById('starRating').getAttribute('data-saved-rating');
+    if (savedRating && parseInt(savedRating) > 0) {
+        applyRating(savedRating);
+    }
+
+    // ─── Hover ───
+    stars.forEach(star => {
+        star.addEventListener('mouseenter', function () {
+            applyRating(this.getAttribute('data-value'));
+        });
+        star.addEventListener('click', function () {
+            ratingInput.value = this.getAttribute('data-value');
+            applyRating(ratingInput.value);
+        });
+    });
+
+    // ─── عند مغادرة الـ hover يرجع للتقييم المختار ───
+    document.getElementById('starRating').addEventListener('mouseleave', function () {
+        applyRating(ratingInput.value);
+    });
+});
+</script>
+<script>(function(){var T={ar:{'site.name':'سياحة ذكية','nav.home':'الرئيسية','nav.back':'عودة','nav.favorites':'المفضلة','nav.profile':'حسابي','nav.login':'دخول','nav.signup':'ابدأ الآن','nav.logout':'خروج','hero.tag':'استكشف العالم','hero.title':'اكتشف وجهتك القادمة','hero.sub':'نظام ذكي يقترح لك أفضل الأماكن السياحية بناءً على ذوقك الخاص','search.label':'ابحث عن وجهتك','search.btn':'بحث','search.ph':'ابحث عن مدينة، معلم سياحي، أو نشاط...','section.sug.lbl':'وجهات مقترحة لك','section.sug.ttl':'وجهات مقترحة لك','card.cta':'عرض التفاصيل','empty.places':'لا توجد وجهات مقترحة حالياً.','results.tag':'نتائج البحث','results.ttl-prefix':'نتائج البحث عن:','results.btn':'بحث','results.ph':'ابحث عن وجهة أخرى...','results.sort':'ترتيب حسب','sort.sim':'الأكثر تشابهاً','sort.rating':'الأعلى تقييماً','sort.newest':'الأحدث إضافاً','sort.popular':'الأكثر زيارة','results.view':'عرض التفاصيل','results.unavail':'التفاصيل غير متوفرة','no.ttl':'لم نجد نتائج تطابق بحثك','no.sub':'جرّب كلمات مختلفة أو استعرض وجهاتنا المقترحة','no.home':'العودة للرئيسية','place.add_fav':'أضف للمفضلة','place.share':'مشاركة الوجهة','place.about':'اكتشف المكان','place.review':'رأيك يهمنا','place.i.rating':'التقييم العام','place.i.weather':'حالة الطقس','place.i.time':'أفضل وقت','place.i.time.val':'طوال العام','place.stats':'معلومات سريعة','place.map':'موقع المكان','place.s.country':'الدولة','place.s.city':'المدينة','place.s.cat':'الفئة','place.s.rating':'التقييم','place.rec.ttl':'وجهات مقترحة','place.rec.cta':'عرض التفاصيل','place.comment.ph':'اكتب تعليقك هنا...','place.submit':'إرسال التقييم','place.update':'تعديل التقييم','place.lock':'سجّل دخولك لتتمكن من تقييم هذا المكان وإضافته لمفضلتك.','place.login.btn':'تسجيل الدخول','profile.tab.fav':'المفضلة','profile.tab.rat':'تقييماتي','profile.tab.info':'معلوماتي','profile.fav.ttl':'الأماكن المفضلة','profile.rat.ttl':'الأماكن التي قيّمتها','profile.info.ttl':'معلومات الحساب','profile.lbl.user':'اسم المستخدم','profile.lbl.email':'البريد الإلكتروني','profile.lbl.joined':'تاريخ الانضمام','profile.lbl.favs':'إجمالي المفضلة','profile.lbl.rats':'إجمالي التقييمات','profile.stat.fav':'مفضلة','profile.stat.rat':'تقييمات','profile.stat.since':'عضو منذ','profile.empty.fav':'لم تُضف أي أماكن للمفضلة بعد.','profile.empty.rat':'لم تُقيّم أي أماكن بعد.','profile.discover':'اكتشف الأماكن','profile.start':'ابدأ التقييم','fav.ttl':'🌟 الأماكن المفضلة','fav.remove':'🗑 إزالة','fav.empty':'لا توجد أماكن محفوظة في المفضلة حالياً 😊','fav.back':'🏠 العودة للرئيسية','fav.details':'التفاصيل','login.ttl':'تسجيل الدخول','login.sub':'أدخل بياناتك للوصول إلى حسابك ومتابعة رحلتك السياحية.','login.lbl.email':'البريد الإلكتروني','login.lbl.pass':'كلمة المرور','login.email.ph':'أدخل بريدك الإلكتروني','login.pass.ph':'أدخل كلمة المرور','login.forgot':'نسيت كلمة المرور؟','login.btn':'تسجيل الدخول','login.no_acc':'ليس لديك حساب؟','login.register':'إنشاء حساب جديد','login.s.content':'تحليل المحتوى','login.s.collab':'التصفية التعاونية','login.s.hybrid':'نموذج هجين','signup.ttl':'إنشاء حساب جديد','signup.sub':'أنشئ حسابك وابدأ رحلتك السياحية الذكية الآن.','signup.lbl.user':'اسم المستخدم','signup.lbl.email':'البريد الإلكتروني','signup.lbl.pass':'كلمة المرور','signup.user.ph':'بدون مسافات أو رموز خاصة','signup.pass.ph':'8 أحرف على الأقل','signup.terms':'أوافق على الشروط والأحكام وأن بياناتي تُستخدم لتحسين التوصيات.','signup.btn':'إنشاء الحساب','signup.have':'لديك حساب؟','signup.login':'تسجيل الدخول','footer.l1':'نظام التوصية السياحي الذكي','footer.l2':'مشروع تخرج بكلاريوس | تطوير: فارس النذير & مجتبى أحمد'},en:{'site.name':'Smart Tourism','nav.home':'Home','nav.back':'Back','nav.favorites':'Favorites','nav.profile':'My Account','nav.login':'Login','nav.signup':'Get Started','nav.logout':'Logout','hero.tag':'Explore the World','hero.title':'Discover Your Next Destination','hero.sub':'A smart system that recommends the best tourist destinations based on your preferences','search.label':'Search for your destination','search.btn':'Search','search.ph':'Search for a city, landmark, or activity...','section.sug.lbl':'Suggested Destinations','section.sug.ttl':'Suggested for You','card.cta':'View Details','empty.places':'No suggested destinations at the moment.','results.tag':'Search Results','results.ttl-prefix':'Search results for:','results.btn':'Search','results.ph':'Search for another destination...','results.sort':'Sort by','sort.sim':'Most Similar','sort.rating':'Highest Rated','sort.newest':'Newest','sort.popular':'Most Visited','results.view':'View Details','results.unavail':'Details Not Available','no.ttl':'No results found','no.sub':'Try different keywords or explore our suggested destinations','no.home':'Back to Home','place.add_fav':'Add to Favorites','place.share':'Share Destination','place.about':'ABOUT THIS PLACE','place.review':'YOUR REVIEW','place.i.rating':'Overall Rating','place.i.weather':'Weather','place.i.time':'Best Time','place.i.time.val':'Year-round','place.stats':'Quick Stats','place.map':'Location','place.s.country':'Country','place.s.city':'City','place.s.cat':'Category','place.s.rating':'Rating','place.rec.ttl':'Suggested Destinations','place.rec.cta':'View Details','place.comment.ph':'Write your comment here...','place.submit':'Submit Rating','place.update':'Update Rating','place.lock':'Login to rate this place and add it to your favorites.','place.login.btn':'Login','profile.tab.fav':'Favorites','profile.tab.rat':'My Ratings','profile.tab.info':'My Info','profile.fav.ttl':'Favorite Places','profile.rat.ttl':'Rated Places','profile.info.ttl':'Account Information','profile.lbl.user':'Username','profile.lbl.email':'Email Address','profile.lbl.joined':'Join Date','profile.lbl.favs':'Total Favorites','profile.lbl.rats':'Total Ratings','profile.stat.fav':'Favorites','profile.stat.rat':'Ratings','profile.stat.since':'Member Since','profile.empty.fav':"You haven't added any favorites yet.",'profile.empty.rat':"You haven't rated any places yet.",'profile.discover':'Explore Places','profile.start':'Start Rating','fav.ttl':'🌟 Favorite Places','fav.remove':'🗑 Remove','fav.empty':'No saved places in favorites 😊','fav.back':'🏠 Back to Home','fav.details':'Details','login.ttl':'Login','login.sub':'Enter your details to access your account and continue your travel journey.','login.lbl.email':'Email Address','login.lbl.pass':'Password','login.email.ph':'Enter your email address','login.pass.ph':'Enter your password','login.forgot':'Forgot password?','login.btn':'Login','login.no_acc':"Don't have an account?",'login.register':'Create New Account','login.s.content':'Content Analysis','login.s.collab':'Collaborative Filtering','login.s.hybrid':'Hybrid Model','signup.ttl':'Create New Account','signup.sub':'Create your account and start your smart travel journey now.','signup.lbl.user':'Username','signup.lbl.email':'Email Address','signup.lbl.pass':'Password','signup.user.ph':'No spaces or special characters','signup.pass.ph':'At least 8 characters','signup.terms':'I agree to the Terms & Conditions and that my data is used to improve recommendations.','signup.btn':'Create Account','signup.have':'Already have an account?','signup.login':'Login','footer.l1':'Smart Tourism Recommendation System','footer.l2':"Bachelor's Graduation Project | Developed by: Faris Al-Natheer & Mujtaba Ahmed"}};function applyLang(lang){var h=document.documentElement;h.setAttribute('lang',lang);h.setAttribute('dir',lang==='ar'?'rtl':'ltr');document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(T[lang]&&T[lang][k]!==undefined)el.textContent=T[lang][k];});document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var k=el.getAttribute('data-i18n-ph');if(T[lang]&&T[lang][k]!==undefined)el.setAttribute('placeholder',T[lang][k]);});document.querySelectorAll('.bi-ar').forEach(function(el){el.style.display=lang==='ar'?'':'none';});document.querySelectorAll('.bi-en').forEach(function(el){el.style.display=lang==='en'?'':'none';});var btn=document.getElementById('langBtn');if(btn)btn.textContent=lang==='ar'?'EN':'عر';localStorage.setItem('sLang',lang);}window._i18n={apply:applyLang};var l=localStorage.getItem('sLang')||'ar';if(document.readyState!=='loading')applyLang(l);else document.addEventListener('DOMContentLoaded',function(){applyLang(l);});})();</script>
+</body>
+</html>

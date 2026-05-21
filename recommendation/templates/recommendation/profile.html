@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>(function(){var l=localStorage.getItem('sLang');if(l==='en'){document.documentElement.setAttribute('lang','en');document.documentElement.setAttribute('dir','ltr');}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملف الشخصي – {{ user.username }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink:       #0F1117;
+            --ink-soft:  #2D3142;
+            --surface:   #F7F6F2;
+            --card:      #FFFFFF;
+            --accent:    #1A6B5A;
+            --accent-lt: #E6F4F0;
+            --accent-2:  #C97D2E;
+            --accent-2lt:#FBF0E1;
+            --muted:     #7D8597;
+            --border:    #E6E4DC;
+            --shadow:    0 2px 24px rgba(15,17,23,0.07);
+            --shadow-lg: 0 8px 48px rgba(15,17,23,0.12);
+            --r:         16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Tajawal", sans-serif;
+            background: var(--surface);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: var(--ink);
+            padding: 14px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar .brand {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+        .btn-logout {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.75);
+            font-size: 13px;
+            font-family: "Tajawal", sans-serif;
+            padding: 6px 18px;
+            border-radius: 99px;
+            cursor: pointer;
+            transition: all .2s;
+            text-decoration: none;
+        }
+        .btn-logout:hover { border-color: #fff; color: #fff; }
+
+        /* ── HERO ── */
+        .hero {
+            background: var(--ink);
+            padding: 56px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 80% at 20% 50%, rgba(26,107,90,.25) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 60% at 80% 30%, rgba(201,125,46,.12) 0%, transparent 70%);
+        }
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .hero-inner {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        /* avatar */
+        .avatar-ring {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #0d4a3a);
+            padding: 3px;
+            flex-shrink: 0;
+        }
+        .avatar-ring img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--ink);
+        }
+
+        .hero-name {
+            font-size: 32px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.1;
+            letter-spacing: -.5px;
+        }
+        .hero-email {
+            font-size: 14px;
+            color: rgba(255,255,255,.45);
+            margin-top: 6px;
+        }
+        .hero-badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .badge-stat {
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 10px;
+            padding: 8px 18px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .badge-stat-val {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            display: block;
+            line-height: 1;
+        }
+        .badge-stat-lbl {
+            font-size: 11px;
+            color: rgba(255,255,255,.45);
+            margin-top: 3px;
+            display: block;
+        }
+        .btn-edit {
+            margin-right: auto;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.15);
+            color: rgba(255,255,255,.8);
+            font-family: "Tajawal", sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 9px 22px;
+            border-radius: 99px;
+            text-decoration: none;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+        .btn-edit:hover { background: rgba(255,255,255,.14); color: #fff; }
+
+        /* ── MAIN LAYOUT ── */
+        .main-wrap {
+            max-width: 1060px;
+            margin: -44px auto 0;
+            padding: 0 20px 80px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ── TABS ── */
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            background: var(--card);
+            border-radius: var(--r);
+            padding: 6px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+            border: 1px solid var(--border);
+        }
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            font-family: "Tajawal", sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 10px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all .22s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .tab-btn.active {
+            background: var(--ink);
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(15,17,23,.18);
+        }
+        .tab-btn i { font-size: 13px; }
+
+        /* ── TAB PANELS ── */
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* ── SECTION HEADER ── */
+        .sec-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .sec-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .sec-pill {
+            background: var(--accent-lt);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 99px;
+        }
+
+        /* ── PLACE CARD ── */
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .place-card {
+            background: var(--card);
+            border-radius: var(--r);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            transition: transform .22s, box-shadow .22s;
+            display: block;
+        }
+        .place-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            color: inherit;
+        }
+        .place-card-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+        }
+        .place-card-body { padding: 16px; }
+        .place-card-name {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .place-card-loc {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* ── RATING CARD ── */
+        .rating-card {
+            background: var(--card);
+            border-radius: var(--r);
+            border: 1px solid var(--border);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+            transition: box-shadow .2s;
+            text-decoration: none;
+            color: inherit;
+        }
+        .rating-card:hover { box-shadow: var(--shadow); color: inherit; }
+        .rating-card-img {
+            width: 72px; height: 72px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .rating-card-info { flex: 1; min-width: 0; }
+        .rating-card-name {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .rating-card-loc {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .stars { display: flex; gap: 3px; }
+        .star-filled { color: var(--accent-2); font-size: 14px; }
+        .star-empty  { color: #D8D6CE; font-size: 14px; }
+        .rating-badge {
+            background: var(--accent-2lt);
+            color: var(--accent-2);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 10px;
+            white-space: nowrap;
+            font-family: "IBM Plex Mono", monospace;
+        }
+
+        /* ── INFO TABLE ── */
+        .info-card {
+            background: var(--card);
+            border-radius: var(--r);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .info-row {
+            display: flex;
+            align-items: center;
+            padding: 18px 24px;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-icon {
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+        .info-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+        .info-val   { font-size: 15px; font-weight: 600; }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+        .empty-state i { font-size: 40px; opacity: .3; margin-bottom: 16px; display: block; }
+        .empty-state p { font-size: 15px; margin-bottom: 16px; }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--ink);
+            color: rgba(255,255,255,.4);
+            padding: 36px 0;
+            text-align: center;
+            font-size: 13px;
+        }
+        footer span { color: rgba(255,255,255,.7); }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp .45s ease both; }
+        .fade-up-1 { animation-delay: .08s; }
+        .fade-up-2 { animation-delay: .16s; }
+        .fade-up-3 { animation-delay: .24s; }
+
+        @media (max-width: 600px) {
+            .hero-inner { flex-direction: column; text-align: center; }
+            .btn-edit { margin: 0 auto; }
+            .hero-badges { justify-content: center; }
+            .places-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-dot"></span>
+            <span data-i18n="site.name">سياحة ذكية</span>
+        </a>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <button id="langBtn" onclick="_i18n.apply(document.documentElement.lang==='ar'?'en':'ar')" style="height:36px;padding:0 14px;border-radius:10px;font-family:'IBM Plex Mono',monospace;font-weight:700;letter-spacing:.5px;min-width:46px;background:transparent;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.2);cursor:pointer;transition:.2s;" onmouseover="this.style.color='#fff';this.style.borderColor='rgba(255,255,255,.4)'" onmouseout="this.style.color='rgba(255,255,255,.7)';this.style.borderColor='rgba(255,255,255,.2)'">EN</button>
+            <a href="{% url 'logout' %}" class="btn-logout">
+                <i class="fa-solid fa-right-from-bracket me-1"></i> <span data-i18n="nav.logout">خروج</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-grid"></div>
+    <div class="container">
+        <div class="hero-inner">
+            <div class="avatar-ring fade-up">
+                <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=1A6B5A&color=fff&size=200" alt="{{ user.username }}">
+            </div>
+            <div class="fade-up fade-up-1">
+                <div class="hero-name">{{ user.username }}</div>
+                <div class="hero-email"><i class="fa-solid fa-envelope me-1"></i> {{ user.email }}</div>
+                <div class="hero-badges">
+                    <div class="badge-stat">
+                        <span class="badge-stat-val">{{ favorites.count }}</span>
+                        <span class="badge-stat-lbl" data-i18n="profile.stat.fav">مفضلة</span>
+                    </div>
+                    <div class="badge-stat">
+                        <span class="badge-stat-val">{{ ratings.count }}</span>
+                        <span class="badge-stat-lbl" data-i18n="profile.stat.rat">تقييمات</span>
+                    </div>
+                    <div class="badge-stat">
+                        <span class="badge-stat-val">{{ user.date_joined|date:"Y" }}</span>
+                        <span class="badge-stat-lbl" data-i18n="profile.stat.since">عضو منذ</span>
+                    </div>
+                </div>
+            </div>
+            <a href="/admin/auth/user/{{ user.id }}/change/" class="btn-edit fade-up fade-up-2">
+                <i class="fa-solid fa-user-pen me-1"></i> تعديل الحساب
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+
+    <!-- TAB BAR -->
+    <div class="tab-bar fade-up fade-up-3">
+        <button class="tab-btn active" onclick="switchTab('fav', this)">
+            <i class="fa-solid fa-heart"></i> <span data-i18n="profile.tab.fav">المفضلة</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('ratings', this)">
+            <i class="fa-solid fa-star"></i> <span data-i18n="profile.tab.rat">تقييماتي</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('info', this)">
+            <i class="fa-solid fa-user"></i> <span data-i18n="profile.tab.info">معلوماتي</span>
+        </button>
+    </div>
+
+    <!-- ══ TAB: FAVORITES ══ -->
+    <div class="tab-panel active" id="tab-fav">
+        <div class="sec-header">
+            <h3 data-i18n="profile.fav.ttl">الأماكن المفضلة</h3>
+            <span class="sec-pill">{{ favorites.count }}</span>
+        </div>
+        <div class="places-grid">
+            {% for fav in favorites %}
+            <a href="{% url 'place_detail' fav.place.id %}" class="place-card">
+                <img class="place-card-img"
+                     src="{{ fav.place.image_url|default:'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=80' }}"
+                     alt="{{ fav.place.name }}">
+                <div class="place-card-body">
+                    <div class="place-card-name">{{ fav.place.name }}</div>
+                    <div class="place-card-loc">
+                        <i class="fa-solid fa-location-dot"></i>
+                        {{ fav.place.city }}، {{ fav.place.country }}
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="empty-state" style="grid-column:1/-1">
+                <i class="fa-regular fa-heart"></i>
+                <p data-i18n="profile.empty.fav">لم تُضف أي أماكن للمفضلة بعد.</p>
+                <a href="{% url 'home' %}" class="btn btn-sm rounded-pill px-4"
+                   style="background:var(--accent);color:#fff" data-i18n="profile.discover">اكتشف الأماكن</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ══ TAB: RATINGS ══ -->
+    <div class="tab-panel" id="tab-ratings">
+        <div class="sec-header">
+            <h3 data-i18n="profile.rat.ttl">الأماكن التي قيّمتها</h3>
+            <!-- ✅ تعديل: استخدام ratings.count -->
+            <span class="sec-pill">{{ ratings.count }}</span>
+        </div>
+
+        <!-- ✅ تعديل: استخدام ratings من الـ context بدلاً من user.userrating_set.all -->
+        {% for rating in ratings %}
+        <a href="{% url 'place_detail' rating.place.id %}" class="rating-card">
+            <img class="rating-card-img"
+                 src="{{ rating.place.image_url|default:'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=200&q=80' }}"
+                 alt="{{ rating.place.name }}">
+            <div class="rating-card-info">
+                <div class="rating-card-name">{{ rating.place.name }}</div>
+                <div class="rating-card-loc">
+                    <i class="fa-solid fa-location-dot me-1"></i>
+                    {{ rating.place.city }}، {{ rating.place.country }}
+                </div>
+                <div class="stars">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= rating.rating %}
+                        <i class="fa-solid fa-star star-filled"></i>
+                        {% else %}
+                        <i class="fa-regular fa-star star-empty"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="rating-badge">{{ rating.rating }} / 5</div>
+        </a>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fa-regular fa-star"></i>
+            <p data-i18n="profile.empty.rat">لم تُقيّم أي أماكن بعد.</p>
+            <a href="{% url 'home' %}" class="btn btn-sm rounded-pill px-4"
+               style="background:var(--accent);color:#fff" data-i18n="profile.start">ابدأ التقييم</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ══ TAB: INFO ══ -->
+    <div class="tab-panel" id="tab-info">
+        <div class="sec-header">
+            <h3 data-i18n="profile.info.ttl">معلومات الحساب</h3>
+        </div>
+        <div class="info-card">
+            <div class="info-row">
+                <div class="info-icon"><i class="fa-solid fa-user"></i></div>
+                <div>
+                    <div class="info-label" data-i18n="profile.lbl.user">اسم المستخدم</div>
+                    <div class="info-val">{{ user.username }}</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
+                <div>
+                    <div class="info-label" data-i18n="profile.lbl.email">البريد الإلكتروني</div>
+                    <div class="info-val">{{ user.email }}</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="fa-solid fa-calendar"></i></div>
+                <div>
+                    <div class="info-label" data-i18n="profile.lbl.joined">تاريخ الانضمام</div>
+                    <div class="info-val">{{ user.date_joined|date:"d F Y" }}</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="fa-solid fa-heart"></i></div>
+                <div>
+                    <div class="info-label" data-i18n="profile.lbl.favs">إجمالي المفضلة</div>
+                    <div class="info-val">{{ favorites.count }} مكان</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-icon"><i class="fa-solid fa-star"></i></div>
+                <div>
+                    <div class="info-label" data-i18n="profile.lbl.rats">إجمالي التقييمات</div>
+                    <!-- ✅ تعديل: استخدام ratings.count -->
+                    <div class="info-val">{{ ratings.count }} تقييم</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /main-wrap -->
+
+<!-- FOOTER -->
+<footer>
+    <p><span data-i18n="footer.l1">نظام التوصية السياحي الذكي</span> &copy; 2026</p>
+    <p data-i18n="footer.l2" style="margin-top:6px">مشروع تخرج بكلاريوس | تطوير: فارس النذير & مجتبى أحمد</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+</script>
+<script>(function(){var T={ar:{'site.name':'سياحة ذكية','nav.home':'الرئيسية','nav.back':'عودة','nav.favorites':'المفضلة','nav.profile':'حسابي','nav.login':'دخول','nav.signup':'ابدأ الآن','nav.logout':'خروج','hero.tag':'استكشف العالم','hero.title':'اكتشف وجهتك القادمة','hero.sub':'نظام ذكي يقترح لك أفضل الأماكن السياحية بناءً على ذوقك الخاص','search.label':'ابحث عن وجهتك','search.btn':'بحث','search.ph':'ابحث عن مدينة، معلم سياحي، أو نشاط...','section.sug.lbl':'وجهات مقترحة لك','section.sug.ttl':'وجهات مقترحة لك','card.cta':'عرض التفاصيل','empty.places':'لا توجد وجهات مقترحة حالياً.','results.tag':'نتائج البحث','results.ttl-prefix':'نتائج البحث عن:','results.btn':'بحث','results.ph':'ابحث عن وجهة أخرى...','results.sort':'ترتيب حسب','sort.sim':'الأكثر تشابهاً','sort.rating':'الأعلى تقييماً','sort.newest':'الأحدث إضافاً','sort.popular':'الأكثر زيارة','results.view':'عرض التفاصيل','results.unavail':'التفاصيل غير متوفرة','no.ttl':'لم نجد نتائج تطابق بحثك','no.sub':'جرّب كلمات مختلفة أو استعرض وجهاتنا المقترحة','no.home':'العودة للرئيسية','place.add_fav':'أضف للمفضلة','place.share':'مشاركة الوجهة','place.about':'اكتشف المكان','place.review':'رأيك يهمنا','place.i.rating':'التقييم العام','place.i.weather':'حالة الطقس','place.i.time':'أفضل وقت','place.i.time.val':'طوال العام','place.stats':'معلومات سريعة','place.map':'موقع المكان','place.s.country':'الدولة','place.s.city':'المدينة','place.s.cat':'الفئة','place.s.rating':'التقييم','place.rec.ttl':'وجهات مقترحة','place.rec.cta':'عرض التفاصيل','place.comment.ph':'اكتب تعليقك هنا...','place.submit':'إرسال التقييم','place.update':'تعديل التقييم','place.lock':'سجّل دخولك لتتمكن من تقييم هذا المكان وإضافته لمفضلتك.','place.login.btn':'تسجيل الدخول','profile.tab.fav':'المفضلة','profile.tab.rat':'تقييماتي','profile.tab.info':'معلوماتي','profile.fav.ttl':'الأماكن المفضلة','profile.rat.ttl':'الأماكن التي قيّمتها','profile.info.ttl':'معلومات الحساب','profile.lbl.user':'اسم المستخدم','profile.lbl.email':'البريد الإلكتروني','profile.lbl.joined':'تاريخ الانضمام','profile.lbl.favs':'إجمالي المفضلة','profile.lbl.rats':'إجمالي التقييمات','profile.stat.fav':'مفضلة','profile.stat.rat':'تقييمات','profile.stat.since':'عضو منذ','profile.empty.fav':'لم تُضف أي أماكن للمفضلة بعد.','profile.empty.rat':'لم تُقيّم أي أماكن بعد.','profile.discover':'اكتشف الأماكن','profile.start':'ابدأ التقييم','fav.ttl':'🌟 الأماكن المفضلة','fav.remove':'🗑 إزالة','fav.empty':'لا توجد أماكن محفوظة في المفضلة حالياً 😊','fav.back':'🏠 العودة للرئيسية','fav.details':'التفاصيل','login.ttl':'تسجيل الدخول','login.sub':'أدخل بياناتك للوصول إلى حسابك ومتابعة رحلتك السياحية.','login.lbl.email':'البريد الإلكتروني','login.lbl.pass':'كلمة المرور','login.email.ph':'أدخل بريدك الإلكتروني','login.pass.ph':'أدخل كلمة المرور','login.forgot':'نسيت كلمة المرور؟','login.btn':'تسجيل الدخول','login.no_acc':'ليس لديك حساب؟','login.register':'إنشاء حساب جديد','login.s.content':'تحليل المحتوى','login.s.collab':'التصفية التعاونية','login.s.hybrid':'نموذج هجين','signup.ttl':'إنشاء حساب جديد','signup.sub':'أنشئ حسابك وابدأ رحلتك السياحية الذكية الآن.','signup.lbl.user':'اسم المستخدم','signup.lbl.email':'البريد الإلكتروني','signup.lbl.pass':'كلمة المرور','signup.user.ph':'بدون مسافات أو رموز خاصة','signup.pass.ph':'8 أحرف على الأقل','signup.terms':'أوافق على الشروط والأحكام وأن بياناتي تُستخدم لتحسين التوصيات.','signup.btn':'إنشاء الحساب','signup.have':'لديك حساب؟','signup.login':'تسجيل الدخول','footer.l1':'نظام التوصية السياحي الذكي','footer.l2':'مشروع تخرج بكلاريوس | تطوير: فارس النذير & مجتبى أحمد'},en:{'site.name':'Smart Tourism','nav.home':'Home','nav.back':'Back','nav.favorites':'Favorites','nav.profile':'My Account','nav.login':'Login','nav.signup':'Get Started','nav.logout':'Logout','hero.tag':'Explore the World','hero.title':'Discover Your Next Destination','hero.sub':'A smart system that recommends the best tourist destinations based on your preferences','search.label':'Search for your destination','search.btn':'Search','search.ph':'Search for a city, landmark, or activity...','section.sug.lbl':'Suggested Destinations','section.sug.ttl':'Suggested for You','card.cta':'View Details','empty.places':'No suggested destinations at the moment.','results.tag':'Search Results','results.ttl-prefix':'Search results for:','results.btn':'Search','results.ph':'Search for another destination...','results.sort':'Sort by','sort.sim':'Most Similar','sort.rating':'Highest Rated','sort.newest':'Newest','sort.popular':'Most Visited','results.view':'View Details','results.unavail':'Details Not Available','no.ttl':'No results found','no.sub':'Try different keywords or explore our suggested destinations','no.home':'Back to Home','place.add_fav':'Add to Favorites','place.share':'Share Destination','place.about':'ABOUT THIS PLACE','place.review':'YOUR REVIEW','place.i.rating':'Overall Rating','place.i.weather':'Weather','place.i.time':'Best Time','place.i.time.val':'Year-round','place.stats':'Quick Stats','place.map':'Location','place.s.country':'Country','place.s.city':'City','place.s.cat':'Category','place.s.rating':'Rating','place.rec.ttl':'Suggested Destinations','place.rec.cta':'View Details','place.comment.ph':'Write your comment here...','place.submit':'Submit Rating','place.update':'Update Rating','place.lock':'Login to rate this place and add it to your favorites.','place.login.btn':'Login','profile.tab.fav':'Favorites','profile.tab.rat':'My Ratings','profile.tab.info':'My Info','profile.fav.ttl':'Favorite Places','profile.rat.ttl':'Rated Places','profile.info.ttl':'Account Information','profile.lbl.user':'Username','profile.lbl.email':'Email Address','profile.lbl.joined':'Join Date','profile.lbl.favs':'Total Favorites','profile.lbl.rats':'Total Ratings','profile.stat.fav':'Favorites','profile.stat.rat':'Ratings','profile.stat.since':'Member Since','profile.empty.fav':"You haven't added any favorites yet.",'profile.empty.rat':"You haven't rated any places yet.",'profile.discover':'Explore Places','profile.start':'Start Rating','fav.ttl':'🌟 Favorite Places','fav.remove':'🗑 Remove','fav.empty':'No saved places in favorites 😊','fav.back':'🏠 Back to Home','fav.details':'Details','login.ttl':'Login','login.sub':'Enter your details to access your account and continue your travel journey.','login.lbl.email':'Email Address','login.lbl.pass':'Password','login.email.ph':'Enter your email address','login.pass.ph':'Enter your password','login.forgot':'Forgot password?','login.btn':'Login','login.no_acc':"Don't have an account?",'login.register':'Create New Account','login.s.content':'Content Analysis','login.s.collab':'Collaborative Filtering','login.s.hybrid':'Hybrid Model','signup.ttl':'Create New Account','signup.sub':'Create your account and start your smart travel journey now.','signup.lbl.user':'Username','signup.lbl.email':'Email Address','signup.lbl.pass':'Password','signup.user.ph':'No spaces or special characters','signup.pass.ph':'At least 8 characters','signup.terms':'I agree to the Terms & Conditions and that my data is used to improve recommendations.','signup.btn':'Create Account','signup.have':'Already have an account?','signup.login':'Login','footer.l1':'Smart Tourism Recommendation System','footer.l2':"Bachelor's Graduation Project | Developed by: Faris Al-Natheer & Mujtaba Ahmed"}};function applyLang(lang){var h=document.documentElement;h.setAttribute('lang',lang);h.setAttribute('dir',lang==='ar'?'rtl':'ltr');document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(T[lang]&&T[lang][k]!==undefined)el.textContent=T[lang][k];});document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var k=el.getAttribute('data-i18n-ph');if(T[lang]&&T[lang][k]!==undefined)el.setAttribute('placeholder',T[lang][k]);});document.querySelectorAll('.bi-ar').forEach(function(el){el.style.display=lang==='ar'?'':'none';});document.querySelectorAll('.bi-en').forEach(function(el){el.style.display=lang==='en'?'':'none';});var btn=document.getElementById('langBtn');if(btn)btn.textContent=lang==='ar'?'EN':'عر';localStorage.setItem('sLang',lang);}window._i18n={apply:applyLang};var l=localStorage.getItem('sLang')||'ar';if(document.readyState!=='loading')applyLang(l);else document.addEventListener('DOMContentLoaded',function(){applyLang(l);});})();</script>
+</body>
+</html>
